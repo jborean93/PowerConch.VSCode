@@ -1,0 +1,173 @@
+{
+    "name": "powerconch-mock",
+    "displayName": "PowerConch (mock)",
+    "description": "Development only extension that debugs PowerShell scripts with the PowerConch.DAP module built in the PowerConch.DAP folder next to this one.",
+    "version": "0.0.1",
+    "publisher": "jborean93",
+    "private": true,
+    "license": "MIT",
+    "engines": {
+        "vscode": "^1.80.0"
+    },
+    "categories": [
+        "Debuggers"
+    ],
+    "activationEvents": [
+        "onDebugResolve:powerconch"
+    ],
+    "main": "./extension.js",
+    "contributes": {
+        "configuration": {
+            "title": "PowerConch",
+            "properties": {
+                "powerconch.pwshPath": {
+                    "type": "string",
+                    "default": "pwsh",
+                    "description": "The PowerShell 7.4+ executable that runs the debug adapter and the script."
+                },
+                "powerconch.modulePath": {
+                    "type": "string",
+                    "default": "",
+                    "description": "The PowerConch.DAP module to import, defaults to ../PowerConch.DAP/output/PowerConch.DAP, the build output of the folder next to this one."
+                }
+            }
+        },
+        "breakpoints": [
+            {
+                "language": "powershell"
+            }
+        ],
+        "debuggers": [
+            {
+                "type": "powerconch",
+                "label": "PowerConch",
+                "languages": [
+                    "powershell"
+                ],
+                "configurationAttributes": {
+                    "launch": {
+                        "required": [
+                            "script"
+                        ],
+                        "properties": {
+                            "script": {
+                                "type": "string",
+                                "description": "The script to run.",
+                                "default": "${file}"
+                            },
+                            "args": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "description": "The arguments passed to the script.",
+                                "default": []
+                            },
+                            "cwd": {
+                                "type": "string",
+                                "description": "The working directory of the script.",
+                                "default": "${workspaceFolder}"
+                            },
+                            "console": {
+                                "type": "string",
+                                "enum": [
+                                    "integratedTerminal",
+                                    "externalTerminal",
+                                    "internalConsole"
+                                ],
+                                "enumDescriptions": [
+                                    "Run the script in a PowerShell integrated terminal, it can read input and the session stays open once it finishes.",
+                                    "Run the script in a PowerShell external terminal, it can read input and the session stays open once it finishes.",
+                                    "Run the script in a hidden PowerShell process, its output is written to the Debug Console."
+                                ],
+                                "description": "Where the script runs.",
+                                "default": "integratedTerminal"
+                            },
+                            "dotSource": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "Dot-source the script so its variables and functions are left in the session once it finishes, false runs it in a child scope. With the integratedTerminal they can be inspected at the prompt after the session."
+                            },
+                            "env": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "description": "Environment variables for the PowerShell process, null removes one.",
+                                "default": {}
+                            },
+                            "connectTimeout": {
+                                "type": "number",
+                                "description": "The seconds to wait for the PowerShell process to connect to the debug adapter.",
+                                "default": 30
+                            },
+                            "loadProfile": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "Load the PowerShell profile before running the script."
+                            },
+                            "subProcess": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "Debug the pwsh processes the script starts, each is a child session that attaches to it before it runs anything."
+                            },
+                            "injectScriptBlockSource": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "Inject the source file and lines into a script block that PowerShell runs from its text, like with ForEach-Object -Parallel, Start-ThreadJob, Start-Job or pwsh { }, so breakpoints can be set in it, also while it runs. The block then sees its file in $PSCommandPath and $PSScriptRoot. false runs those blocks like without the debugger, breakpoints in them do not hit."
+                            }
+                        }
+                    },
+                    "attach": {
+                        "properties": {
+                            "port": {
+                                "type": "number",
+                                "description": "The port Start-ConchDebugSession listens on."
+                            },
+                            "address": {
+                                "type": "string",
+                                "default": "127.0.0.1",
+                                "description": "The IP address Start-ConchDebugSession listens on."
+                            },
+                            "unixSocketPath": {
+                                "type": "string",
+                                "description": "The Unix domain socket Start-ConchDebugSession listens on, instead of a port."
+                            },
+                            "connectTimeout": {
+                                "type": "number",
+                                "description": "The seconds to wait to connect to the process.",
+                                "default": 30
+                            }
+                        }
+                    }
+                },
+                "initialConfigurations": [
+                    {
+                        "type": "powerconch",
+                        "request": "launch",
+                        "name": "PowerConch: Launch Current File",
+                        "script": "${file}",
+                        "cwd": "${workspaceFolder}"
+                    }
+                ]
+            }
+        ]
+    },
+    "scripts": {
+        "check": "tsc -p jsconfig.json",
+        "test:unit": "node --test test/*.test.js",
+        "package": "mkdir -p dist && vsce package --allow-missing-repository --skip-license --out dist/"
+    },
+    "devDependencies": {
+        "@types/node": "^20.19.43",
+        "@types/vscode": "~1.80.0",
+        "@vscode/vsce": "^4.1.1",
+        "typescript": "^6.0.3"
+    },
+    "overrides": {
+        "minimatch": "^11.0.10"
+    }
+}

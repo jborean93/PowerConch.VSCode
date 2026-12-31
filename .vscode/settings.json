@@ -1,0 +1,6 @@
+{
+    // js-debug enables network tracking while the extension host is still
+    // starting, which aborts it with "Cannot toggle network tracking" on the
+    // node of recent VSCode servers.
+    "debug.javascript.enableNetworkView": false,
+}

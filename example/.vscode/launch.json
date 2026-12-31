@@ -1,0 +1,47 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "PowerConch: hello.ps1",
+            "type": "powerconch",
+            "request": "launch",
+            "script": "${workspaceFolder}/hello.ps1",
+            "args": [
+                "Conch"
+            ],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "PowerShell: hello.ps1",
+            "type": "PowerShell",
+            "request": "launch",
+            "script": "${workspaceFolder}/hello.ps1",
+            "args": ["Conch"],
+            "cwd": "${cwd}",
+        },
+        {
+            "name": "PowerConch: hello.ps1 (Debug Console)",
+            "type": "powerconch",
+            "request": "launch",
+            "script": "${workspaceFolder}/hello.ps1",
+            "args": [
+                "Conch"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "internalConsole"
+        },
+        {
+            "name": "PowerConch: Launch Current File",
+            "type": "powerconch",
+            "request": "launch",
+            "script": "${file}",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "PowerConch: Attach",
+            "type": "powerconch",
+            "request": "attach",
+            "port": 5678
+        }
+    ]
+}

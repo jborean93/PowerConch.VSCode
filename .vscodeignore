@@ -1,0 +1,8 @@
+.github
+.vscode
+node_modules
+dist
+test
+example
+.gitignore
+jsconfig.json
