@@ -17,6 +17,13 @@
     ],
     "main": "./extension.js",
     "contributes": {
+        "commands": [
+            {
+                "command": "powerconch.attachActiveTerminal",
+                "title": "Attach to Active Terminal",
+                "category": "PowerConch"
+            }
+        ],
         "configuration": {
             "title": "PowerConch",
             "properties": {
@@ -136,6 +143,31 @@
                     },
                     "attach": {
                         "properties": {
+                            "processId": {
+                                "type": [
+                                    "number",
+                                    "string"
+                                ],
+                                "description": "The id of the PowerShell 7.4+ process to attach to, nothing needs to be run in it first. ${command:powerconch.pickProcess} asks for one, the default, and ${command:powerconch.pickActiveTerminal} is the one in the active terminal.",
+                                "default": "${command:powerconch.pickProcess}"
+                            },
+                            "subProcess": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "Debug the pwsh processes started while attached, each is a child session. It sets DOTNET_STARTUP_HOOKS in the process until the session disconnects."
+                            },
+                            "terminalPrompt": {
+                                "type": "boolean",
+                                "description": "Show a prompt in the process' terminal while it is stopped. Defaults to true for a processId in a terminal of VSCode."
+                            },
+                            "pwshPath": {
+                                "type": "string",
+                                "description": "The PowerShell 7.4+ executable that connects to the processId. Defaults to the powerconch.pwshPath setting."
+                            },
+                            "modulePath": {
+                                "type": "string",
+                                "description": "The PowerConch.DAP module to load in the processId. Defaults to the powerconch.modulePath setting."
+                            },
                             "port": {
                                 "type": "number",
                                 "description": "The port Start-ConchDebugSession listens on."
@@ -164,6 +196,18 @@
                         "name": "PowerConch: Launch Current File",
                         "script": "${file}",
                         "cwd": "${workspaceFolder}"
+                    },
+                    {
+                        "type": "powerconch",
+                        "request": "attach",
+                        "name": "PowerConch: Attach to Active Terminal",
+                        "processId": "${command:powerconch.pickActiveTerminal}"
+                    },
+                    {
+                        "type": "powerconch",
+                        "request": "attach",
+                        "name": "PowerConch: Attach to Process",
+                        "processId": "${command:powerconch.pickProcess}"
                     }
                 ]
             }

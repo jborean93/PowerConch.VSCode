@@ -2,6 +2,18 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "PowerConch: Attach to Active Terminal",
+            "type": "powerconch",
+            "request": "attach",
+            "processId": "${command:powerconch.pickActiveTerminal}"
+        },
+        {
+            "name": "PowerConch: Attach to Process",
+            "type": "powerconch",
+            "request": "attach",
+            "processId": "${command:powerconch.pickProcess}"
+        },
+        {
             "name": "PowerConch: attach",
             "type": "powerconch",
             "request": "attach",

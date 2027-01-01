@@ -9,7 +9,13 @@ A development only VSCode extension that debugs with the debug adapter and modul
    Pick the configuration in the Run and Debug view rather than pressing F5 on the file, F5 without a configuration uses the default debugger for `.ps1` files which is the PowerShell extension when it is installed.
    `Run PowerConch Extension (no other extensions)` starts the window with every other extension disabled so nothing else handles `.ps1` files.
 
-To attach to an open PowerShell, import the module from `PowerConch.DAP/output/PowerConch.DAP` in it, run `Start-ConchDebugSession 5678` and then the `PowerConch: Attach` configuration.
+To attach to an open PowerShell 7.4+:
+
+- `PowerConch: Attach to Active Terminal`, as a command or a configuration, debugs the PowerShell in the terminal that was last used. With `pwsh` nested in another `pwsh` it is the innermost, it asks when they are not nested, like with one started in the background
+- `PowerConch: Attach to Process` asks for any PowerShell process, those in a terminal of VSCode are first
+
+Stopping at a breakpoint in a terminal of VSCode shows a prompt there, set `terminalPrompt` to `false` in the configuration to not have it.
+To attach over a port instead, import the module from `PowerConch.DAP/output/PowerConch.DAP` in it, run `Start-ConchDebugSession 5678` and then the `PowerConch: Attach` configuration.
 
 The `powerconch.pwshPath` and `powerconch.modulePath` settings choose the PowerShell and module to use, a launch configuration can set its own with `pwshPath` and `modulePath`.
 
