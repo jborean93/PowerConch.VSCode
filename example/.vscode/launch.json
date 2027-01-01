@@ -2,6 +2,13 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "PowerConch: attach",
+            "type": "powerconch",
+            "request": "attach",
+            "address": "127.0.0.1",
+            "port": 5678
+        },
+        {
             "name": "PowerConch: hello.ps1",
             "type": "powerconch",
             "request": "launch",

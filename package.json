@@ -20,15 +20,20 @@
         "configuration": {
             "title": "PowerConch",
             "properties": {
+                "powerconch.adapterPath": {
+                    "type": "string",
+                    "default": "",
+                    "description": "The powerconch-dap debug adapter to start, defaults to ../PowerConch.DAP/output/adapter/powerconch-dap, the build output of the folder next to this one."
+                },
                 "powerconch.pwshPath": {
                     "type": "string",
                     "default": "pwsh",
-                    "description": "The PowerShell 7.4+ executable that runs the debug adapter and the script."
+                    "description": "The PowerShell 7.4+ executable that runs the script, a launch configuration can set its own pwshPath."
                 },
                 "powerconch.modulePath": {
                     "type": "string",
                     "default": "",
-                    "description": "The PowerConch.DAP module to import, defaults to ../PowerConch.DAP/output/PowerConch.DAP, the build output of the folder next to this one."
+                    "description": "The PowerConch.DAP module that debugs the script, a launch configuration can set its own modulePath. Defaults to ../PowerConch.DAP/output/PowerConch.DAP, the build output of the folder next to this one."
                 }
             }
         },
@@ -103,6 +108,14 @@
                                 "type": "number",
                                 "description": "The seconds to wait for the PowerShell process to connect to the debug adapter.",
                                 "default": 30
+                            },
+                            "pwshPath": {
+                                "type": "string",
+                                "description": "The PowerShell 7.4+ executable that runs the script, a name to find in the PATH or a path. Defaults to the powerconch.pwshPath setting."
+                            },
+                            "modulePath": {
+                                "type": "string",
+                                "description": "The PowerConch.DAP module that debugs the script, a name to find in the PSModulePath or a path. Defaults to the powerconch.modulePath setting."
                             },
                             "loadProfile": {
                                 "type": "boolean",

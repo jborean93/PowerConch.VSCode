@@ -1,8 +1,8 @@
 # PowerConch development extension
 
-A development only VSCode extension that debugs with the module built in the `PowerConch.DAP` folder next to this one, set `powerconch.modulePath` if it is somewhere else.
+A development only VSCode extension that debugs with the debug adapter and module built in the `PowerConch.DAP` folder next to this one, set `powerconch.adapterPath` and `powerconch.modulePath` if they are somewhere else.
 
-1. Build the module with `pwsh -File ./build.ps1` in `PowerConch.DAP`
+1. Build both with `pwsh -File ./build.ps1` in `PowerConch.DAP`
 2. Open this folder in VSCode and run the `Run PowerConch Extension` launch configuration
    (`.vscode/settings.json` turns off `debug.javascript.enableNetworkView`, with it on the extension host aborts at startup with `Cannot toggle network tracking`. Open that folder itself so the setting applies)
 3. In the new window, which opens `example`, run the `PowerConch: hello.ps1` configuration, or `PowerConch: hello.ps1 (Debug Console)` for the `internalConsole`
@@ -11,7 +11,7 @@ A development only VSCode extension that debugs with the module built in the `Po
 
 To attach to an open PowerShell, import the module from `PowerConch.DAP/output/PowerConch.DAP` in it, run `Start-ConchDebugSession 5678` and then the `PowerConch: Attach` configuration.
 
-The `powerconch.pwshPath` and `powerconch.modulePath` settings choose the PowerShell and module to use.
+The `powerconch.pwshPath` and `powerconch.modulePath` settings choose the PowerShell and module to use, a launch configuration can set its own with `pwshPath` and `modulePath`.
 
 Each launch gets a fresh PowerShell terminal, the extension closes the terminal of a finished session before the next one starts.
 VSCode would otherwise reuse it and type the next launch command, escaped for the default shell, into the PowerShell prompt left there.

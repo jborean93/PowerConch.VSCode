@@ -1,4 +1,5 @@
 "Running PowerConch demo - RPID [$([Runspace]::DefaultRunspace.Id)] - PID [$pid]"
+$test = 123
 $a = ''
 
 1 | ForEach-Object -Parallel {

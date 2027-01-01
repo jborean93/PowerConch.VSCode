@@ -1,11 +1,11 @@
 // A development only extension that debugs scripts with the PowerConch.DAP
-// module built in the PowerConch.DAP folder next to this one. VSCode runs Start-ConchDebugAdapter over stdio,
+// debug adapter and module built in the PowerConch.DAP folder next to this one. VSCode runs the adapter over stdio,
 // it starts the pwsh running the script itself, in a terminal through the
 // runInTerminal request or as a hidden process for the internalConsole.
 const vscode = require('vscode');
 const path = require('path');
 
-// The title Start-ConchDebugAdapter gives its runInTerminal requests.
+// The title the debug adapter gives its runInTerminal requests.
 const TERMINAL_TITLE = 'PowerConch';
 
 function activate(context) {
@@ -84,6 +84,12 @@ function activate(context) {
                 if (config.console !== 'internalConsole' && config.internalConsoleOptions === undefined) {
                     config.internalConsoleOptions = 'neverOpen';
                 }
+                // The adapter starts the pwsh, an attach is to one that is already running.
+                if (config.request === 'launch') {
+                    const settings = vscode.workspace.getConfiguration('powerconch');
+                    config.pwshPath ||= settings.get('pwshPath') || 'pwsh';
+                    config.modulePath ||= settings.get('modulePath') || path.join(buildOutput(context), 'PowerConch.DAP');
+                }
                 return config;
             },
         }),
@@ -93,16 +99,17 @@ function activate(context) {
                 await closeEndedTerminals(endedTerminals);
 
                 const settings = vscode.workspace.getConfiguration('powerconch');
-                const pwsh = settings.get('pwshPath') || 'pwsh';
-                const modulePath = settings.get('modulePath') || path.join(context.extensionPath, '..', 'PowerConch.DAP', 'output', 'PowerConch.DAP');
-                const quoted = modulePath.replace(/'/g, "''");
-                return new vscode.DebugAdapterExecutable(pwsh, [
-                    '-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
-                    `Import-Module -Name '${quoted}'; Start-ConchDebugAdapter`,
-                ]);
+                const binary = process.platform === 'win32' ? 'powerconch-dap.exe' : 'powerconch-dap';
+                return new vscode.DebugAdapterExecutable(
+                    settings.get('adapterPath') || path.join(buildOutput(context), 'adapter', binary));
             },
         }),
     );
+}
+
+// The build output of the PowerConch.DAP folder next to this one.
+function buildOutput(context) {
+    return path.join(context.extensionPath, '..', 'PowerConch.DAP', 'output');
 }
 
 // Closes the terminals of sessions that ended and waits for them to close.

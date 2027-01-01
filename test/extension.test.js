@@ -36,8 +36,10 @@ Module._load = (request, ...rest) => request === 'vscode' ? vscode : load(reques
 const extension = require('../extension');
 
 const extensionPath = path.join(path.sep, 'ext', 'PowerConch.VSCode');
+const output = path.join(path.sep, 'ext', 'PowerConch.DAP', 'output');
 
 beforeEach(() => {
+    delete settings.adapterPath;
     delete settings.pwshPath;
     delete settings.modulePath;
     vscode.window.activeTextEditor = undefined;
@@ -60,6 +62,8 @@ test('launches the current PowerShell file without a launch.json', () => {
         name: 'PowerConch: Launch Current File',
         script: '${file}',
         internalConsoleOptions: 'neverOpen',
+        pwshPath: 'pwsh',
+        modulePath: path.join(output, 'PowerConch.DAP'),
     });
 });
 
@@ -70,22 +74,38 @@ test('ignores other files without a launch.json', () => {
 
 test('leaves the Debug Console alone for the internalConsole', () => {
     const config = { type: 'powerconch', request: 'launch', name: 'test', console: 'internalConsole' };
-    assert.deepEqual(registered.config.value.resolveDebugConfiguration(undefined, { ...config }), config);
+    assert.deepEqual(registered.config.value.resolveDebugConfiguration(undefined, { ...config }).internalConsoleOptions, undefined);
 });
 
-test('starts the adapter with the default pwsh and module', async () => {
+test('starts the built adapter by default', async () => {
     const adapter = await registered.adapter.value.createDebugAdapterDescriptor();
-    const modulePath = path.join(path.sep, 'ext', 'PowerConch.DAP', 'output', 'PowerConch.DAP');
-    assert.equal(adapter.command, 'pwsh');
-    assert.equal(adapter.args.at(-1), `Import-Module -Name '${modulePath}'; Start-ConchDebugAdapter`);
+    const binary = process.platform === 'win32' ? 'powerconch-dap.exe' : 'powerconch-dap';
+    assert.equal(adapter.command, path.join(output, 'adapter', binary));
 });
 
-test('starts the adapter with the settings and escapes the module path', async () => {
+test('starts the adapter in the settings', async () => {
+    settings.adapterPath = '/opt/powerconch-dap';
+    const adapter = await registered.adapter.value.createDebugAdapterDescriptor();
+    assert.equal(adapter.command, '/opt/powerconch-dap');
+});
+
+test('launches with the pwsh and module of the configuration, then the settings', () => {
+    const resolve = (config) => {
+        const { pwshPath, modulePath } = registered.config.value.resolveDebugConfiguration(
+            undefined, { type: 'powerconch', request: 'launch', name: 'test', ...config });
+        return { pwshPath, modulePath };
+    };
+    assert.deepEqual(resolve({}), { pwshPath: 'pwsh', modulePath: path.join(output, 'PowerConch.DAP') });
     settings.pwshPath = '/opt/pwsh';
-    settings.modulePath = "/it's/PowerConch.DAP";
-    const adapter = await registered.adapter.value.createDebugAdapterDescriptor();
-    assert.equal(adapter.command, '/opt/pwsh');
-    assert.equal(adapter.args.at(-1), "Import-Module -Name '/it''s/PowerConch.DAP'; Start-ConchDebugAdapter");
+    settings.modulePath = '/opt/module';
+    assert.deepEqual(resolve({}), { pwshPath: '/opt/pwsh', modulePath: '/opt/module' });
+    assert.deepEqual(resolve({ pwshPath: 'other', modulePath: 'mine' }), { pwshPath: 'other', modulePath: 'mine' });
+});
+
+test('does not add a pwsh or module to an attach', () => {
+    const config = registered.config.value.resolveDebugConfiguration(
+        undefined, { type: 'powerconch', request: 'attach', name: 'test', port: 5678 });
+    assert.equal('pwshPath' in config || 'modulePath' in config, false);
 });
 
 test('sends the key press of a child session to its parent terminal', async () => {
